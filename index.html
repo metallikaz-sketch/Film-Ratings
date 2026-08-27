@@ -122,9 +122,67 @@ width: 100%;
 <option value="year-asc">Year: Oldest First</option>
 </select>
 </div>
-<div class="genre-pills" id="genreContainer"></div>
+<div class="genre-pills" id="genreContainer">
+<button class="pill active" data-genre="all">All</button>
+<button class="pill" data-genre="Sci-Fi">Sci-Fi</button>
+<button class="pill" data-genre="Drama">Drama</button>
+<button class="pill" data-genre="Animation">Animation</button>
+<button class="pill" data-genre="Action">Action</button>
+<button class="pill" data-genre="Thriller">Thriller</button>
 </div>
-<div class="grid" id="movieGrid"></div>
+</div>
+<div class="grid" id="movieGrid">
+<div class="card" onclick="openModal('Arrival')">
+<div>
+<div class="card-top">
+<div><div class="title">Arrival</div><div class="year">2016</div></div>
+<div class="rating-badge">★ 9.5</div>
+</div>
+<div class="genre-tag">Sci-Fi</div>
+<div class="notes-preview">Masterpiece in linguistics and tension. Emotional core holds up brilliantly on rewatch.</div>
+</div>
+</div>
+<div class="card" onclick="openModal('Past Lives')">
+<div>
+<div class="card-top">
+<div><div class="title">Past Lives</div><div class="year">2023</div></div>
+<div class="rating-badge">★ 9.0</div>
+</div>
+<div class="genre-tag">Drama</div>
+<div class="notes-preview">Profoundly moving exploration of choices, destiny, and connection.</div>
+</div>
+</div>
+<div class="card" onclick="openModal('Spirited Away')">
+<div>
+<div class="card-top">
+<div><div class="title">Spirited Away</div><div class="year">2001</div></div>
+<div class="rating-badge">★ 9.2</div>
+</div>
+<div class="genre-tag">Animation</div>
+<div class="notes-preview">Visual imagination at its peak. Miyazaki's storytelling remains unmatched.</div>
+</div>
+</div>
+<div class="card" onclick="openModal('The Dark Knight')">
+<div>
+<div class="card-top">
+<div><div class="title">The Dark Knight</div><div class="year">2008</div></div>
+<div class="rating-badge">★ 9.0</div>
+</div>
+<div class="genre-tag">Action</div>
+<div class="notes-preview">Peak modern superhero cinema. Legendary performance by Heath Ledger.</div>
+</div>
+</div>
+<div class="card" onclick="openModal('Parasite')">
+<div>
+<div class="card-top">
+<div><div class="title">Parasite</div><div class="year">2019</div></div>
+<div class="rating-badge">★ 9.6</div>
+</div>
+<div class="genre-tag">Thriller</div>
+<div class="notes-preview">Impeccable pacing and sharp social commentary from start to finish.</div>
+</div>
+</div>
+</div>
 </div>
 <div class="modal-overlay" id="modalOverlay">
 <div class="modal">
@@ -152,10 +210,6 @@ const modalOverlay = document.getElementById('modalOverlay');
 const modalTitle = document.getElementById('modalTitle');
 const modalContent = document.getElementById('modalContent');
 const modalClose = document.getElementById('modalClose');
-const genres = ['all', ...new Set(movies.map(m => m.genre))];
-genreContainer.innerHTML = genres.map(g =>
-⁠<button class="pill ${g === 'all' ? 'active' : ''}" data-genre="${g}">${g.charAt(0).toUpperCase() + g.slice(1)}</button>⁠
-).join('');
 function render() {
 const query = searchInput.value.toLowerCase();
 const sort = sortSelect.value;
@@ -191,7 +245,6 @@ currentGenre = e.target.dataset.genre;
 render();
 }
 });
-render();
 </script>
 </body>
 </html>
