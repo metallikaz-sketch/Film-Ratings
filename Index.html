@@ -1,1 +1,197 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Film Ratings & Reviews</title>
+<style>
+:root {
+--bg: #0f172a;
+--card-bg: #1e293b;
+--accent: #f59e0b;
+--text-main: #f8fafc;
+--text-sub: #94a3b8;
+--border: #334155;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { background-color: var(--bg); color: var(--text-main); padding: 1.25rem; }
+.container { max-width: 900px; margin: 0 auto; }
+header { text-align: center; margin-bottom: 2rem; }
+header h1 { font-size: 2rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; }
+header p { color: var(--text-sub); font-size: 0.95rem; }
+.controls { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; }
+.search-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+input, select {
+padding: 0.75rem 1rem;
+border-radius: 8px;
+border: 1px solid var(--border);
+background: var(--card-bg);
+color: var(--text-main);
+font-size: 0.95rem;
+outline: none;
+}
+input { flex: 2; min-width: 200px; }
+select { flex: 1; min-width: 140px; cursor: pointer; }
+.genre-pills { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.5rem; }
+.pill {
+background: var(--card-bg);
+border: 1px solid var(--border);
+color: var(--text-sub);
+padding: 0.4rem 0.85rem;
+border-radius: 20px;
+font-size: 0.85rem;
+cursor: pointer;
+white-space: nowrap;
+transition: all 0.2s;
+}
+.pill.active { background: var(--accent); color: #000; font-weight: 600; border-color: var(--accent); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.card {
+background: var(--card-bg);
+border: 1px solid var(--border);
+border-radius: 12px;
+padding: 1.25rem;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+cursor: pointer;
+transition: transform 0.15s, border-color 0.15s;
+}
+.card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; }
+.title { font-size: 1.15rem; font-weight: 600; color: #fff; }
+.year { font-size: 0.85rem; color: var(--text-sub); }
+.rating-badge {
+background: rgba(245, 158, 11, 0.15);
+color: var(--accent);
+border: 1px solid rgba(245, 158, 11, 0.3);
+padding: 0.25rem 0.5rem;
+border-radius: 6px;
+font-weight: 700;
+font-size: 0.9rem;
+display: flex;
+align-items: center;
+gap: 0.2rem;
+white-space: nowrap;
+}
+.genre-tag {
+font-size: 0.75rem;
+color: var(--text-sub);
+text-transform: uppercase;
+letter-spacing: 0.5px;
+margin-bottom: 0.5rem;
+}
+.notes-preview { font-size: 0.9rem; color: #cbd5e1; line-height: 1.4; }
+.modal-overlay {
+position: fixed;
+top: 0; left: 0; right: 0; bottom: 0;
+background: rgba(0,0,0,0.75);
+display: none;
+align-items: center;
+justify-content: center;
+padding: 1.25rem;
+z-index: 100;
+}
+.modal {
+background: var(--card-bg);
+border: 1px solid var(--border);
+border-radius: 16px;
+padding: 1.5rem;
+max-width: 480px;
+width: 100%;
+}
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.modal-close { background: none; border: none; color: var(--text-sub); font-size: 1.5rem; cursor: pointer; }
+.modal-body { font-size: 0.95rem; color: #cbd5e1; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>Film Ratings & Log</h1>
+<p>Interactive reviews and ratings catalog</p>
+</header>
+<div class="controls">
+<div class="search-row">
+<input type="text" id="searchInput" placeholder="Search by title or genre...">
+<select id="sortSelect">
+<option value="rating-desc">Rating: High to Low</option>
+<option value="rating-asc">Rating: Low to High</option>
+<option value="year-desc">Year: Newest First</option>
+<option value="year-asc">Year: Oldest First</option>
+</select>
+</div>
+<div class="genre-pills" id="genreContainer"></div>
+</div>
+<div class="grid" id="movieGrid"></div>
+</div>
+<div class="modal-overlay" id="modalOverlay">
+<div class="modal">
+<div class="modal-header">
+<h2 id="modalTitle" style="font-size: 1.25rem;"></h2>
+<button class="modal-close" id="modalClose">×</button>
+</div>
+<div class="modal-body" id="modalContent"></div>
+</div>
+</div>
+<script>
+const movies = [
+{ title: "Arrival", year: 2016, genre: "Sci-Fi", rating: 9.5, review: "Masterpiece in linguistics and tension. Emotional core holds up brilliantly on rewatch." },
+{ title: "Past Lives", year: 2023, genre: "Drama", rating: 9.0, review: "Profoundly moving exploration of choices, destiny, and connection." },
+{ title: "Spirited Away", year: 2001, genre: "Animation", rating: 9.2, review: "Visual imagination at its peak. Miyazaki's storytelling remains unmatched." },
+{ title: "The Dark Knight", year: 2008, genre: "Action", rating: 9.0, review: "Peak modern superhero cinema. Legendary performance by Heath Ledger." },
+{ title: "Parasite", year: 2019, genre: "Thriller", rating: 9.6, review: "Impeccable pacing and sharp social commentary from start to finish." }
+];
+let currentGenre = 'all';
+const grid = document.getElementById('movieGrid');
+const searchInput = document.getElementById('searchInput');
+const sortSelect = document.getElementById('sortSelect');
+const genreContainer = document.getElementById('genreContainer');
+const modalOverlay = document.getElementById('modalOverlay');
+const modalTitle = document.getElementById('modalTitle');
+const modalContent = document.getElementById('modalContent');
+const modalClose = document.getElementById('modalClose');
+const genres = ['all', ...new Set(movies.map(m => m.genre))];
+genreContainer.innerHTML = genres.map(g =>
+⁠<button class="pill ${g === 'all' ? 'active' : ''}" data-genre="${g}">${g.charAt(0).toUpperCase() + g.slice(1)}</button>⁠
+).join('');
+function render() {
+const query = searchInput.value.toLowerCase();
+const sort = sortSelect.value;
+let filtered = movies.filter(m => {
+const matchesQuery = m.title.toLowerCase().includes(query) || m.genre.toLowerCase().includes(query);
+const matchesGenre = currentGenre === 'all' || m.genre.toLowerCase() === currentGenre.toLowerCase();
+return matchesQuery && matchesGenre;
+});
+filtered.sort((a, b) => {
+if (sort === 'rating-desc') return b.rating - a.rating;
+if (sort === 'rating-asc') return a.rating - b.rating;
+if (sort === 'year-desc') return b.year - a.year;
+if (sort === 'year-asc') return a.year - b.year;
+});
+grid.innerHTML = filtered.map(m => ⁠<div class="card" onclick="openModal('${m.title}')"> <div> <div class="card-top"> <div> <div class="title">${m.title}</div> <div class="year">${m.year}</div> </div> <div class="rating-badge">★ ${m.rating.toFixed(1)}</div> </div> <div class="genre-tag">${m.genre}</div> <div class="notes-preview">${m.review.length > 70 ? m.review.slice(0, 70) + '...' : m.review}</div> </div> </div>⁠).join('');
+}
+function openModal(title) {
+const item = movies.find(m => m.title === title);
+if (!item) return;
+modalTitle.innerText = ⁠${item.title} (${item.year})⁠;
+modalContent.innerHTML = ⁠<p style="margin-bottom: 0.5rem; color: var(--accent); font-weight: 600;">★ ${item.rating} / 10 &nbsp;•&nbsp; ${item.genre}</p> <p>${item.review}</p>⁠;
+modalOverlay.style.display = 'flex';
+}
+modalClose.onclick = () => modalOverlay.style.display = 'none';
+modalOverlay.onclick = (e) => { if (e.target === modalOverlay) modalOverlay.style.display = 'none'; };
+searchInput.addEventListener('input', render);
+sortSelect.addEventListener('change', render);
+genreContainer.addEventListener('click', (e) => {
+if (e.target.classList.contains('pill')) {
+document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+e.target.classList.add('active');
+currentGenre = e.target.dataset.genre;
+render();
+}
+});
+render();
+</script>
+</body>
+</html>
